@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cálculo de Serviços — GET Films</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+:root{--bg:#0A0A0A;--surface:#111;--card:#181818;--card2:#1F1F1F;--border:#252525;--border2:#303030;--accent:#C8FF00;--text:#EFEFEF;--muted:#777;--muted2:#555;--success:#3DDC84;--pro:#A78BFA;--danger:#FF5252;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;padding-bottom:80px;}
+header{padding:20px;border-bottom:1px solid var(--border);background:var(--surface);display:flex;align-items:center;gap:12px;}
+.logo-mark{width:36px;height:36px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-mark svg{width:18px;height:18px;}
+.brand{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;color:var(--text);}
+.tagline{font-size:11px;color:var(--muted);letter-spacing:0.8px;text-transform:uppercase;margin-top:1px;}
+.step-bar{display:flex;gap:4px;padding:16px 20px 0;max-width:640px;margin:0 auto;}
+.step-pip{flex:1;height:2px;background:var(--border2);border-radius:1px;transition:background .4s;}
+.step-pip.active{background:var(--accent);}
+.step-pip.done{background:var(--success);}
+.section{display:none;max-width:640px;margin:0 auto;padding:26px 20px 0;animation:fu .3s ease;}
+.section.active{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.step-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+.step-tag::before{content:'';width:5px;height:5px;background:var(--accent);border-radius:50%;}
+.sec-title{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px;}
+.sec-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:24px;}
+.opt-grid{display:grid;gap:8px;margin-bottom:20px;}
+.opt-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color .2s,background .2s;user-select:none;}
+.opt-card:hover{border-color:var(--border2);}
+.opt-card.sel{border-color:var(--accent);background:linear-gradient(135deg,#161A00,#111);}
+.opt-icon{width:42px;height:42px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.opt-card.sel .opt-icon{background:#1E2500;}
+.opt-info{flex:1;}
+.opt-name{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;}
+.opt-desc{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4;}
+.opt-chk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;flex-shrink:0;transition:all .2s;}
+.opt-card.sel .opt-chk{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;}
+.s-hdr{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);margin:20px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+.field-group{margin-bottom:14px;}
+.field-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;display:block;}
+.fi{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none;}
+.fi:focus{border-color:var(--accent);}
+.fi::placeholder{color:var(--muted2);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tog-list{display:grid;gap:7px;margin-bottom:8px;}
+.tog-item{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s;user-select:none;}
+.tog-item:hover{border-color:var(--border2);}
+.tog-item.on{border-color:var(--accent);background:#161A00;}
+.tog-icon{font-size:17px;width:26px;text-align:center;flex-shrink:0;}
+.tog-info{flex:1;}
+.tog-name{font-size:13px;font-weight:500;}
+.tog-price{font-size:11px;color:var(--muted);margin-top:1px;}
+.tog-sw{width:36px;height:19px;background:var(--border2);border-radius:10px;position:relative;transition:background .2s;flex-shrink:0;}
+.tog-item.on .tog-sw{background:var(--accent);}
+.tog-sw::after{content:'';position:absolute;width:13px;height:13px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s;}
+.tog-item.on .tog-sw::after{transform:translateX(17px);background:#000;}
+.multi-pkg{display:grid;gap:7px;margin-bottom:8px;}
+.pkg-item{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s;user-select:none;}
+.pkg-item:hover{border-color:var(--border2);}
+.pkg-item.on{border-color:var(--accent);background:#161A00;}
+.pkg-check{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;flex-shrink:0;transition:all .2s;}
+.pkg-item.on .pkg-check{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;}
+.range-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;}
+.range-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.range-lbl{font-size:13px;color:var(--muted);font-weight:500;}
+.range-val{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;color:var(--accent);}
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;background:var(--border2);border-radius:2px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:var(--accent);border-radius:50%;cursor:pointer;border:3px solid var(--bg);}
+.range-hint{font-size:11px;color:var(--muted2);margin-top:8px;}
+.cap-model{margin-top:10px;}
+.alu-row{display:flex;gap:7px;margin-bottom:7px;align-items:center;}
+.alu-row .fi{flex:1;font-size:13px;padding:10px 12px;}
+.alu-del{width:34px;height:34px;background:var(--card2);border:1.5px solid var(--border);border-radius:9px;color:var(--muted);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.alu-del:hover{border-color:var(--danger);color:var(--danger);}
+.btn-p{width:100%;background:var(--accent);color:#000;border:none;border-radius:13px;padding:15px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .2s,transform .1s;margin-top:6px;}
+.btn-p:hover{opacity:.92;}
+.btn-p:active{transform:scale(.98);}
+.btn-s{width:100%;background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:13px;padding:13px;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;transition:all .2s;}
+.btn-s:hover{border-color:var(--border2);color:var(--text);}
+.btn-add{background:transparent;color:var(--muted);border:1.5px dashed var(--border2);border-radius:9px;padding:9px 14px;font-size:12px;font-weight:600;cursor:pointer;width:100%;margin-bottom:18px;transition:all .2s;}
+.btn-add:hover{border-color:var(--accent);color:var(--accent);}
+/* HISTORICO */
+.hist-section{margin-top:20px;}
+.hist-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.hist-title{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.hist-clear{background:transparent;border:1px solid var(--border2);border-radius:7px;padding:5px 10px;font-size:11px;color:var(--muted);cursor:pointer;transition:all .2s;}
+.hist-clear:hover{border-color:var(--danger);color:var(--danger);}
+.hist-list{display:grid;gap:7px;}
+.hist-card{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.hist-info .hist-client{font-size:13px;font-weight:500;}
+.hist-info .hist-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.hist-val{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:var(--accent);}
+.hist-del{background:transparent;border:none;color:var(--muted2);cursor:pointer;font-size:16px;padding:4px;}
+.hist-del:hover{color:var(--danger);}
+.hist-empty{font-size:13px;color:var(--muted2);text-align:center;padding:16px 0;}
+/* RESULT */
+.tier-grid{display:grid;gap:10px;margin-bottom:22px;}
+.tier-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;}
+.tier-card.rec{border-color:var(--accent);}
+.tier-card.prem{border-color:var(--pro);}
+.tier-hdr{padding:14px 16px;border-bottom:1px solid var(--border);}
+.tbadge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:5px;margin-bottom:8px;}
+.b-fair{background:#0D1F0D;color:var(--success);}
+.b-rec{background:#1A2200;color:var(--accent);}
+.b-prem{background:#160D30;color:var(--pro);}
+.tier-name{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin-bottom:3px;}
+.tier-sub{font-size:11px;color:var(--muted);line-height:1.4;}
+.tier-pw{padding:12px 16px;display:flex;align-items:baseline;gap:5px;border-bottom:1px solid var(--border);}
+.tier-curr{font-size:13px;color:var(--muted);}
+.tier-price{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;line-height:1;}
+.tier-card.rec .tier-price{color:var(--accent);}
+.tier-card.prem .tier-price{color:var(--pro);}
+.tier-body{padding:12px 16px;}
+.tier-item{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-bottom:4px;}
+.tier-item::before{content:'✓';color:var(--success);font-size:10px;font-weight:700;}
+.tier-copy{width:100%;background:var(--card2);border:1.5px solid var(--border2);border-radius:9px;padding:10px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;cursor:pointer;margin-top:10px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px;}
+.tier-copy:hover{border-color:var(--accent);color:var(--accent);}
+.msg-wrap{background:var(--card);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:14px;}
+.msg-hdr{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.msg-title{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.msg-sel{display:flex;gap:5px;}
+.msg-sel button{background:var(--card2);border:1px solid var(--border2);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--muted);cursor:pointer;transition:all .15s;}
+.msg-sel button.on{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+.msg-body{padding:14px 16px;}
+.msg-text{font-size:13px;color:var(--muted);line-height:1.7;white-space:pre-wrap;}
+.msg-copy-btn{width:100%;background:transparent;border:none;border-top:1px solid var(--border);padding:11px;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:5px;}
+.msg-copy-btn:hover{background:#161A00;}
+.btn-novo{width:100%;background:transparent;border:1.5px solid var(--accent);border-radius:13px;padding:13px;color:var(--accent);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-novo:hover{background:#161A00;}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--success);color:#000;padding:11px 26px;border-radius:100px;font-weight:700;font-size:13px;transition:transform .3s cubic-bezier(.34,1.56,.64,1);z-index:999;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.spacer{height:16px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 18 18" fill="none"><path d="M2 14L9 3L16 14H2Z" fill="#000"/></svg>
+  </div>
+  <div>
+    <div class="brand">Cálculo de Serviços</div>
+    <div class="tagline">GET Films — Precificação profissional</div>
+  </div>
+</header>
+
+<div class="step-bar" id="stepBar"></div>
+
+<!-- S1: TIPO -->
+<div class="section active" id="s1">
+  <div class="step-tag">Passo 1 de 5</div>
+  <div class="sec-title">Qual tipo de serviço?</div>
+  <div class="sec-desc">Escolha a modalidade principal do projeto.</div>
+  <div class="opt-grid">
+    <div class="opt-card" data-v="edicao" onclick="pick(this,'mode')">
+      <div class="opt-icon">✂️</div>
+      <div class="opt-info">
+        <div class="opt-name">Somente edição</div>
+        <div class="opt-desc">Vídeo já gravado — precisa de edição profissional ou simples</div>
+      </div>
+      <div class="opt-chk">✓</div>
+    </div>
+    <div class="opt-card" data-v="completo" onclick="pick(this,'mode')">
+      <div class="opt-icon">🎬</div>
+      <div class="opt-info">
+        <div class="opt-name">Gravação e edição</div>
+        <div class="opt-desc">Solução completa — da captação à entrega do vídeo pronto</div>
+      </div>
+      <div class="opt-chk">✓</div>
+    </div>
+    <div class="opt-card" data-v="foto" onclick="pick(this,'mode')">
+      <div class="opt-icon">📸</div>
+      <div class="opt-info">
+        <div class="opt-name">Ensaio fotográfico</div>
+        <div class="opt-desc">Marca pessoal, corporativo, produto ou lifestyle</div>
+      </div>
+      <div class="opt-chk">✓</div>
+    </div>
+  </div>
+
+  <div class="hist-section">
+    <div class="hist-hdr">
+      <span class="hist-title">Histórico de orçamentos</span>
+      <button class="hist-clear" onclick="clearHist()">Limpar tudo</button>
+    </div>
+    <div class="hist-list" id="histList"></div>
+  </div>
+
+  <div class="spacer"></div>
+  <button class="btn-p" onclick="goS2()">Continuar →</button>
+</div>
+
+<!-- S2: DADOS -->
+<div class="section" id="s2">
+  <div class="step-tag">Passo 2 de 5</div>
+  <div class="sec-title">Dados do projeto</div>
+  <div class="sec-desc">Preencha as informações básicas para calcular corretamente.</div>
+
+  <div class="field-group">
+    <label class="field-label">Seu nome / marca</label>
+    <input class="fi" type="text" id="vmName" placeholder="Ex: Ghustavo — GET Films">
+  </div>
+  <div class="field-group">
+    <label class="field-label">Nome do cliente</label>
+    <input class="fi" type="text" id="clientName" placeholder="Ex: Ótica Prisma">
+  </div>
+  <div class="field-group">
+    <label class="field-label">Detalhes do serviço</label>
+    <input class="fi" type="text" id="serviceDetail" placeholder="Ex: 5 reels mensais para clínica">
+  </div>
+  <div class="field-group">
+    <label class="field-label">Experiência profissional</label>
+    <select class="fi" id="expLevel">
+      <option value="0">Iniciante (menos de 1 ano)</option>
+      <option value="1" selected>Intermediário (1–3 anos)</option>
+      <option value="2">Avançado (3–5 anos)</option>
+      <option value="3">Sênior (5+ anos)</option>
+    </select>
+  </div>
+  <div class="field-row">
+    <div class="field-group">
+      <label class="field-label">Estado</label>
+      <select class="fi" id="stateSelect" onchange="populateCities()">
+        <option value="">Selecione</option>
+        <option value="GO">Goiás</option>
+        <option value="SP">São Paulo</option>
+        <option value="RJ">Rio de Janeiro</option>
+        <option value="MG">Minas Gerais</option>
+        <option value="BA">Bahia</option>
+        <option value="PR">Paraná</option>
+        <option value="RS">Rio Grande do Sul</option>
+        <option value="SC">Santa Catarina</option>
+        <option value="PE">Pernambuco</option>
+        <option value="CE">Ceará</option>
+        <option value="MT">Mato Grosso</option>
+        <option value="MS">Mato Grosso do Sul</option>
+        <option value="PA">Pará</option>
+        <option value="AM">Amazonas</option>
+        <option value="outros">Outro estado</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Cidade</label>
+      <select class="fi" id="citySelect">
+        <option value="">Selecione o estado primeiro</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn-p" onclick="goS3()">Continuar →</button>
+  <button class="btn-s" onclick="goStep(1)">← Voltar</button>
+</div>
+
+<!-- S3: PACOTES -->
+<div class="section" id="s3">
+  <div class="step-tag">Passo 3 de 5</div>
+  <div class="sec-title">Tipo de serviço</div>
+  <div class="sec-desc">Selecione um ou mais pacotes para o projeto.</div>
+
+  <div class="s-hdr" id="pkgHdrLabel">Pacotes (múltipla escolha)</div>
+  <div class="multi-pkg" id="pkgList"></div>
+
+  <div id="customQtyBlock" style="display:none;">
+    <div class="s-hdr">Quantidade de vídeos (personalizado)</div>
+    <div class="range-card">
+      <div class="range-hdr"><span class="range-lbl">Vídeos</span><span class="range-val" id="qtyVal">1 vídeo</span></div>
+      <input type="range" id="qtySlider" min="1" max="25" value="1" step="1" oninput="updQty(this.value)">
+      <div class="range-hint">Selecione de 1 a 25 vídeos</div>
+    </div>
+  </div>
+
+  <div id="captBlock">
+    <div class="s-hdr">Modo de captação</div>
+    <div class="opt-grid" id="capGrid">
+      <div class="opt-card" data-v="camera" onclick="pick(this,'cap')">
+        <div class="opt-icon">📷</div>
+        <div class="opt-info">
+          <div class="opt-name">Câmera profissional</div>
+          <div class="opt-desc">DSLR, mirrorless ou similar</div>
+        </div>
+        <div class="opt-chk">✓</div>
+      </div>
+      <div class="opt-card" data-v="celular" onclick="pick(this,'cap')">
+        <div class="opt-icon">📱</div>
+        <div class="opt-info">
+          <div class="opt-name">Celular</div>
+          <div class="opt-desc">Smartphone de alta resolução</div>
+        </div>
+        <div class="opt-chk">✓</div>
+      </div>
+    </div>
+    <div class="cap-model field-group">
+      <label class="field-label">Modelo do dispositivo (opcional)</label>
+      <input class="fi" type="text" id="capModel" placeholder="Ex: iPhone 15 Pro Max / Samsung S24 Ultra / Sony A7IV">
+    </div>
+  </div>
+
+  <div id="fotoTipoBlock" style="display:none;">
+    <div class="s-hdr">Tipo de ensaio</div>
+    <div class="opt-grid">
+      <div class="opt-card" data-v="marca" onclick="pick(this,'fotoTipo')">
+        <div class="opt-icon">👤</div>
+        <div class="opt-info"><div class="opt-name">Marca pessoal / Lifestyle</div><div class="opt-desc">Perfil profissional, Instagram, LinkedIn</div></div>
+        <div class="opt-chk">✓</div>
+      </div>
+      <div class="opt-card" data-v="corp" onclick="pick(this,'fotoTipo')">
+        <div class="opt-icon">🏢</div>
+        <div class="opt-info"><div class="opt-name">Corporativo / Empresa</div><div class="opt-desc">Time, eventos empresariais, produtos</div></div>
+        <div class="opt-chk">✓</div>
+      </div>
+      <div class="opt-card" data-v="produto" onclick="pick(this,'fotoTipo')">
+        <div class="opt-icon">📦</div>
+        <div class="opt-info"><div class="opt-name">Produto / E-commerce</div><div class="opt-desc">Fotos de produtos para venda online</div></div>
+        <div class="opt-chk">✓</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="s-hdr">Frequência</div>
+  <div class="opt-grid">
+    <div class="opt-card" data-v="avulso" onclick="pick(this,'freq')">
+      <div class="opt-info"><div class="opt-name">Avulso</div><div class="opt-desc">Projeto único, sem recorrência</div></div>
+      <div class="opt-chk">✓</div>
+    </div>
+    <div class="opt-card" data-v="mensal" onclick="pick(this,'freq')">
+      <div class="opt-info"><div class="opt-name">Recorrente mensal</div><div class="opt-desc">Contrato fixo mensal</div></div>
+      <div class="opt-chk">✓</div>
+    </div>
+  </div>
+
+  <button class="btn-p" onclick="goStep(4);buildExtras()">Continuar →</button>
+  <button class="btn-s" onclick="goStep(2)">← Voltar</button>
+</div>
+
+<!-- S4: EXTRAS -->
+<div class="section" id="s4">
+  <div class="step-tag">Passo 4 de 5</div>
+  <div class="sec-title">Equipamentos e extras</div>
+  <div class="sec-desc">Ative o que você vai usar ou incluir no projeto.</div>
+
+  <div class="s-hdr">Equipamentos</div>
+  <div class="tog-list" id="equipList"></div>
+
+  <div class="s-hdr">O que está incluso</div>
+  <div class="tog-list" id="inclusoList"></div>
+
+  <div class="s-hdr">Deslocamento</div>
+  <div class="range-card">
+    <div class="range-hdr"><span class="range-lbl">Distância até o cliente</span><span class="range-val" id="kmVal">0 km</span></div>
+    <input type="range" id="kmSlider" min="0" max="300" value="0" step="1" oninput="updKm(this.value)">
+    <div class="range-hint">Acima de 30 km → R$ 0,80/km adicional</div>
+  </div>
+
+  <div id="horasBlock">
+    <div class="s-hdr">Horas no projeto</div>
+    <div class="range-card">
+      <div class="range-hdr"><span class="range-lbl">Duração estimada</span><span class="range-val" id="horasVal">2h</span></div>
+      <input type="range" id="horasSlider" min="1" max="12" value="2" step="1" oninput="updHoras(this.value)">
+      <div class="range-hint">Acima de 4h → R$ 80/hora adicional</div>
+    </div>
+  </div>
+
+  <div class="s-hdr">Aluguel de equipamento externo</div>
+  <div id="aluguelList"></div>
+  <button class="btn-add" onclick="addAluguel()">+ Adicionar equipamento alugado</button>
+
+  <button class="btn-p" onclick="buildResult()">Ver orçamento →</button>
+  <button class="btn-s" onclick="goStep(3)">← Voltar</button>
+</div>
+
+<!-- S5: RESULTADO -->
+<div class="section" id="s5">
+  <div class="step-tag">Orçamento gerado</div>
+  <div class="sec-title">Escolha o valor ideal</div>
+  <div class="sec-desc">Três opções baseadas no mercado brasileiro 2026.</div>
+  <div class="tier-grid" id="tierGrid"></div>
+  <div class="s-hdr" style="margin-top:24px;">Mensagem para o cliente</div>
+  <div class="msg-wrap">
+    <div class="msg-hdr">
+      <span class="msg-title">Mensagem pronta</span>
+      <div class="msg-sel">
+        <button id="mbF" onclick="showMsg('fair')">Acessível</button>
+        <button id="mbR" class="on" onclick="showMsg('rec')">Recomendado</button>
+        <button id="mbP" onclick="showMsg('prem')">Premium</button>
+      </div>
+    </div>
+    <div class="msg-body"><div class="msg-text" id="msgTxt"></div></div>
+    <button class="msg-copy-btn" onclick="copyActiveMsg()">📋 Copiar mensagem</button>
+  </div>
+  <button class="btn-novo" onclick="resetAll()">+ Novo orçamento</button>
+</div>
+
+<div class="toast" id="toast">✅ Copiado!</div>
+
+<script>
+const CITIES = {
+  GO:['Itaberaí','Goiânia','Aparecida de Goiânia','Anápolis','Rio Verde','Luziânia','Águas Lindas','Valparaíso de Goiás','Trindade','Formosa','Novo Gama','Catalão','Jataí','Senador Canedo','Mineiros','Caldas Novas','Itumbiara','Goiânia — Região Metropolitana','Outra cidade de GO'],
+  SP:['São Paulo','Campinas','Santos','Ribeirão Preto','São José dos Campos','Sorocaba','Mogi das Cruzes','São José do Rio Preto','Bauru','Jundiaí','Outra cidade de SP'],
+  RJ:['Rio de Janeiro','Niterói','São Gonçalo','Duque de Caxias','Nova Iguaçu','Belford Roxo','Campos dos Goytacazes','Outra cidade de RJ'],
+  MG:['Belo Horizonte','Uberlândia','Contagem','Juiz de Fora','Betim','Montes Claros','Uberaba','Outra cidade de MG'],
+  BA:['Salvador','Feira de Santana','Vitória da Conquista','Camaçari','Juazeiro','Outra cidade de BA'],
+  PR:['Curitiba','Londrina','Maringá','Ponta Grossa','Cascavel','Foz do Iguaçu','Outra cidade de PR'],
+  RS:['Porto Alegre','Caxias do Sul','Canoas','Pelotas','Santa Maria','Outra cidade de RS'],
+  SC:['Florianópolis','Joinville','Blumenau','São José','Criciúma','Outra cidade de SC'],
+  PE:['Recife','Caruaru','Petrolina','Olinda','Outra cidade de PE'],
+  CE:['Fortaleza','Caucaia','Juazeiro do Norte','Maracanaú','Outra cidade de CE'],
+  MT:['Cuiabá','Várzea Grande','Rondonópolis','Sinop','Outra cidade de MT'],
+  MS:['Campo Grande','Dourados','Três Lagoas','Corumbá','Outra cidade de MS'],
+  PA:['Belém','Ananindeua','Santarém','Marabá','Outra cidade de PA'],
+  AM:['Manaus','Parintins','Itacoatiara','Outra cidade de AM'],
+  outros:['Minha cidade não está na lista']
+};
+
+const REGION_BY_CITY = {
+  'Itaberaí':'interior','Goiânia':'grande','Aparecida de Goiânia':'grande','Anápolis':'media',
+  'São Paulo':'grande','Rio de Janeiro':'grande','Belo Horizonte':'grande','Curitiba':'grande',
+  'Porto Alegre':'grande','Recife':'grande','Fortaleza':'grande','Manaus':'grande','Belém':'grande','Salvador':'grande',
+  'default_interior':'interior','default_media':'media','default_grande':'grande'
+};
+
+const PACKAGES_VIDEO = [
+  {id:'reel_av',icon:'🎬',name:'Reel avulso',desc:'Um reel / vídeo curto editado',base:{edicao:120,completo:280}},
+  {id:'pkg3',icon:'📦',name:'Pacote 3 vídeos',desc:'3 reels com edição completa',base:{edicao:300,completo:680}},
+  {id:'pkg5',icon:'📦',name:'Pacote 5 vídeos',desc:'5 reels com edição completa',base:{edicao:480,completo:1050}},
+  {id:'pkg10',icon:'📦',name:'Pacote 10 vídeos',desc:'10 reels com edição completa',base:{edicao:880,completo:1900}},
+  {id:'social',icon:'📱',name:'Social media mensal',desc:'Gestão completa de conteúdo',base:{edicao:700,completo:1100}},
+  {id:'trafego',icon:'📊',name:'Tráfego pago',desc:'Gestão de anúncios e campanhas',base:{edicao:600,completo:600}},
+  {id:'artes',icon:'🎨',name:'Criação de artes',desc:'Posts estáticos e carrosséis',base:{edicao:350,completo:350}},
+  {id:'diaria',icon:'📅',name:'Diária completa',desc:'Dia inteiro de captação + edição',base:{edicao:450,completo:700}},
+  {id:'custom',icon:'🎯',name:'Quantidade personalizada',desc:'Você escolhe de 1 a 25 vídeos',base:{edicao:0,completo:0}},
+];
+
+const PACKAGES_FOTO = [
+  {id:'foto_marca',icon:'👤',name:'Ensaio marca pessoal',desc:'Perfil, Instagram, LinkedIn',base:550},
+  {id:'foto_corp',icon:'🏢',name:'Ensaio corporativo',desc:'Equipe, empresa, eventos',base:750},
+  {id:'foto_prod',icon:'📦',name:'Fotografia de produto',desc:'E-commerce, catálogo',base:400},
+  {id:'foto_event',icon:'🎉',name:'Cobertura fotográfica',desc:'Eventos, festas, formaturas',base:900},
+];
+
+const EQUIP = [
+  {id:'ilum',icon:'💡',name:'Iluminação (LED / ringlight)',val:50},
+  {id:'tripe',icon:'🎥',name:'Tripé / estabilizador',val:40},
+  {id:'audio',icon:'🎙️',name:'Microfone / captação de áudio',val:60},
+  {id:'drone',icon:'🚁',name:'Drone (imagens aéreas)',val:220},
+  {id:'assist',icon:'👤',name:'Assistente (2ª câmera / fotógrafo)',val:350},
+];
+
+const INCLUSO_EDICAO = [
+  {id:'corte',icon:'✂️',name:'Corte e montagem',val:0},
+  {id:'legenda',icon:'💬',name:'Legendas animadas',val:60},
+  {id:'trilha',icon:'🎵',name:'Trilha sonora',val:30},
+  {id:'cor',icon:'🎨',name:'Correção de cor',val:50},
+  {id:'entrega24',icon:'⚡',name:'Entrega expressa em 24h',val:80},
+];
+
+const INCLUSO_COMPLETO = [
+  {id:'roteiro',icon:'✍️',name:'Roteiro / script',val:120},
+  {id:'corte',icon:'✂️',name:'Edição completa',val:0},
+  {id:'legenda',icon:'💬',name:'Legendas animadas',val:60},
+  {id:'trilha',icon:'🎵',name:'Trilha sonora',val:30},
+  {id:'stories',icon:'📲',name:'Stories adicionais',val:80},
+  {id:'copy',icon:'📝',name:'Legendas + hashtags',val:100},
+  {id:'cor',icon:'🎨',name:'Correção de cor',val:50},
+  {id:'entrega24',icon:'⚡',name:'Entrega expressa em 24h',val:80},
+];
+
+const INCLUSO_FOTO = [
+  {id:'edicao',icon:'✂️',name:'Edição / tratamento de fotos',val:0},
+  {id:'extra25',icon:'➕',name:'+25 fotos editadas extras',val:200},
+  {id:'digital',icon:'💾',name:'Entrega em galeria digital',val:50},
+  {id:'impressao',icon:'🖨️',name:'Impressão em alta resolução',val:150},
+  {id:'entrega24',icon:'⚡',name:'Entrega expressa em 24h',val:100},
+  {id:'look2',icon:'👗',name:'+1 look / locação adicional',val:120},
+];
+
+const EXP_MULT = [0.75,1.0,1.22,1.45];
+const REGION_MULT = {interior:0.82,media:1.0,grande:1.28};
+
+const S = {
+  mode:'',cap:'',freq:'',fotoTipo:'',
+  pkgs:{},
+  vmName:'',clientName:'',detail:'',
+  exp:1,state:'',city:'',region:'interior',
+  equip:{},incluso:{},
+  km:0,horas:2,qty:1,capModel:'',
+  step:1,totalSteps:5,
+  activeMsg:'rec',
+  vals:{fair:0,rec:0,prem:0},
+  inclusoItems:[],
+  history:JSON.parse(localStorage.getItem('orcHistory')||'[]')
+};
+
+function initBar(){
+  const bar=document.getElementById('stepBar');
+  bar.innerHTML='';
+  for(let i=1;i<=S.totalSteps;i++){
+    const d=document.createElement('div');
+    d.className='step-pip'+(i<S.step?' done':i===S.step?' active':'');
+    bar.appendChild(d);
+  }
+}
+initBar();
+renderHist();
+
+function populateCities(){
+  const st=document.getElementById('stateSelect').value;
+  S.state=st;
+  const sel=document.getElementById('citySelect');
+  sel.innerHTML='<option value="">Selecione a cidade</option>';
+  if(CITIES[st]) CITIES[st].forEach(c=>{
+    const o=document.createElement('option');
+    o.value=c; o.textContent=c;
+    sel.appendChild(o);
+  });
+}
+
+function getRegionFromCity(city){
+  if(!city) return 'interior';
+  if(REGION_BY_CITY[city]) return REGION_BY_CITY[city];
+  if(city.includes('Outra') || city.includes('lista')) return 'media';
+  return 'interior';
+}
+
+function pick(el,type){
+  const grid=el.closest('.opt-grid');
+  if(grid) grid.querySelectorAll('.opt-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  S[type]=el.dataset.v;
+}
+
+function togPkg(id){
+  const el=document.getElementById('pk_'+id);
+  if(S.pkgs[id]){delete S.pkgs[id];el.classList.remove('on');}
+  else{S.pkgs[id]=true;el.classList.add('on');}
+  const hasCustom=S.pkgs['custom'];
+  document.getElementById('customQtyBlock').style.display=hasCustom?'block':'none';
+}
+
+function togItem(id,val,map){
+  const el=document.getElementById('ti_'+id);
+  if(map[id]!==undefined){delete map[id];el.classList.remove('on');}
+  else{map[id]=val;el.classList.add('on');}
+}
+
+function goStep(n){
+  document.getElementById('s'+S.step).classList.remove('active');
+  S.step=n;
+  document.getElementById('s'+n).classList.add('active');
+  initBar();
+  window.scrollTo(0,0);
+}
+
+function goS2(){
+  if(!S.mode){alert('Selecione o tipo de serviço.');return;}
+  goStep(2);
+}
+
+function goS3(){
+  S.vmName=document.getElementById('vmName').value;
+  S.clientName=document.getElementById('clientName').value;
+  S.detail=document.getElementById('serviceDetail').value;
+  S.exp=parseInt(document.getElementById('expLevel').value);
+  S.city=document.getElementById('citySelect').value;
+  S.state=document.getElementById('stateSelect').value;
+  S.region=getRegionFromCity(S.city);
+  buildPkgList();
+  const isFoto=S.mode==='foto';
+  document.getElementById('captBlock').style.display=isFoto?'none':'block';
+  document.getElementById('fotoTipoBlock').style.display=isFoto?'block':'none';
+  goStep(3);
+}
+
+function buildPkgList(){
+  const list=document.getElementById('pkgList');
+  list.innerHTML='';
+  const pkgs=S.mode==='foto'?PACKAGES_FOTO:PACKAGES_VIDEO;
+  pkgs.forEach(p=>{
+    if(S.mode==='edicao'&&['reel_comp','diaria','social'].includes(p.id)) return;
+    const d=document.createElement('div');
+    d.className='pkg-item'+(S.pkgs[p.id]?' on':'');
+    d.id='pk_'+p.id;
+    d.onclick=()=>togPkg(p.id);
+    d.innerHTML=`<div class="tog-icon">${p.icon}</div>
+      <div class="tog-info"><div class="tog-name">${p.name}</div><div class="tog-price">${p.desc}</div></div>
+      <div class="pkg-check">✓</div>`;
+    list.appendChild(d);
+  });
+}
+
+function updQty(v){S.qty=parseInt(v);document.getElementById('qtyVal').textContent=v+(v==1?' vídeo':' vídeos');}
+function updKm(v){S.km=parseInt(v);document.getElementById('kmVal').textContent=v+' km';}
+function updHoras(v){S.horas=parseInt(v);document.getElementById('horasVal').textContent=v+'h';}
+
+function buildExtras(){
+  S.capModel=document.getElementById('capModel')?.value||'';
+  const el=document.getElementById('equipList');
+  el.innerHTML='';
+  EQUIP.forEach(e=>{
+    const d=document.createElement('div');
+    d.className='tog-item'+(S.equip[e.id]!==undefined?' on':'');
+    d.id='ti_'+e.id;
+    d.onclick=()=>togItem(e.id,e.val,S.equip);
+    d.innerHTML=`<div class="tog-icon">${e.icon}</div>
+      <div class="tog-info"><div class="tog-name">${e.name}</div><div class="tog-price">+R$ ${e.val}</div></div>
+      <div class="tog-sw"></div>`;
+    el.appendChild(d);
+  });
+  const il=document.getElementById('inclusoList');
+  il.innerHTML='';
+  const items=S.mode==='foto'?INCLUSO_FOTO:S.mode==='edicao'?INCLUSO_EDICAO:INCLUSO_COMPLETO;
+  items.forEach(e=>{
+    const d=document.createElement('div');
+    d.className='tog-item'+(S.incluso[e.id]!==undefined?' on':'');
+    d.id='ti_'+e.id;
+    d.onclick=()=>togItem(e.id,e.val,S.incluso);
+    d.innerHTML=`<div class="tog-icon">${e.icon}</div>
+      <div class="tog-info"><div class="tog-name">${e.name}</div><div class="tog-price">${e.val>0?'+R$ '+e.val:'incluso'}</div></div>
+      <div class="tog-sw"></div>`;
+    il.appendChild(d);
+  });
+}
+
+let aluCt=0;
+function addAluguel(){
+  const list=document.getElementById('aluguelList');
+  const id='alu'+aluCt++;
+  const d=document.createElement('div');
+  d.className='alu-row';d.id=id;
+  d.innerHTML=`<input class="fi" type="text" placeholder="Nome do equipamento" id="${id}_n">
+    <input class="fi" type="number" placeholder="R$" id="${id}_v" style="max-width:88px;">
+    <button class="alu-del" onclick="document.getElementById('${id}').remove()">×</button>`;
+  list.appendChild(d);
+}
+
+function getAlugueis(){
+  const items=[];
+  document.querySelectorAll('.alu-row').forEach(row=>{
+    const n=row.querySelector('input[type=text]');
+    const v=row.querySelector('input[type=number]');
+    if(n&&v&&n.value&&v.value) items.push({name:n.value,val:parseFloat(v.value)||0});
+  });
+  return items;
+}
+
+function calcTotal(){
+  const isFoto=S.mode==='foto';
+  let base=0;
+  const pkgKeys=Object.keys(S.pkgs);
+  if(pkgKeys.length===0) base=200;
+  else{
+    pkgKeys.forEach(id=>{
+      if(isFoto){
+        const p=PACKAGES_FOTO.find(x=>x.id===id);
+        if(p) base+=p.base;
+      } else {
+        if(id==='custom') base+=S.qty*140;
+        else {
+          const p=PACKAGES_VIDEO.find(x=>x.id===id);
+          if(p) base+=p.base[S.mode]||p.base['completo']||0;
+        }
+      }
+    });
+  }
+  let extras=0;
+  Object.values(S.equip).forEach(v=>extras+=v);
+  Object.values(S.incluso).forEach(v=>extras+=v);
+  getAlugueis().forEach(a=>extras+=a.val);
+  if(S.km>30) extras+=Math.round((S.km-30)*0.8);
+  if(S.horas>4&&S.mode!=='edicao') extras+=(S.horas-4)*80;
+  const mult=EXP_MULT[S.exp]*REGION_MULT[S.region];
+  return Math.round((base+extras)*mult);
+}
+
+function buildInclusoList(){
+  const items=[];
+  const allIncluso=S.mode==='foto'?INCLUSO_FOTO:S.mode==='edicao'?INCLUSO_EDICAO:INCLUSO_COMPLETO;
+  allIncluso.forEach(i=>{if(S.incluso[i.id]!==undefined) items.push(i.name);});
+  EQUIP.forEach(e=>{if(S.equip[e.id]!==undefined) items.push(e.name);});
+  getAlugueis().forEach(a=>items.push(a.name+' (aluguel)'));
+  if(S.km>30) items.push('Deslocamento ('+S.km+' km)');
+  if(S.horas>4) items.push('Horas extras');
+  if(S.capModel) items.push('Dispositivo: '+S.capModel);
+  return items;
+}
+
+function buildResult(){
+  const rec=calcTotal();
+  const fair=Math.round(rec*0.82);
+  const prem=Math.round(rec*1.22);
+  S.vals={fair,rec,prem};
+  S.inclusoItems=buildInclusoList();
+  S.activeMsg='rec';
+
+  const pkgNames=Object.keys(S.pkgs).map(id=>{
+    const isFoto=S.mode==='foto';
+    const p=isFoto?PACKAGES_FOTO.find(x=>x.id===id):PACKAGES_VIDEO.find(x=>x.id===id);
+    return p?p.name:(id==='custom'?S.qty+' vídeos personalizados':'');
+  }).filter(Boolean).join(' + ');
+
+  const incHtml=S.inclusoItems.map(i=>`<div class="tier-item">${i}</div>`).join('');
+
+  document.getElementById('tierGrid').innerHTML=`
+    <div class="tier-card">
+      <div class="tier-hdr"><div class="tbadge b-fair">Valor justo</div><div class="tier-name">Acessível</div><div class="tier-sub">Para clientes com orçamento limitado ou relacionamento já estabelecido</div></div>
+      <div class="tier-pw"><span class="tier-curr">R$</span><span class="tier-price">${fair.toLocaleString('pt-BR')}</span></div>
+      <div class="tier-body">${incHtml}<button class="tier-copy" onclick="copyMsg('fair')">📋 Copiar mensagem</button></div>
+    </div>
+    <div class="tier-card rec">
+      <div class="tier-hdr"><div class="tbadge b-rec">⭐ Recomendado</div><div class="tier-name">Mercado justo</div><div class="tier-sub">Valor ideal para 2026 — valoriza seu trabalho sem assustar o cliente</div></div>
+      <div class="tier-pw"><span class="tier-curr">R$</span><span class="tier-price">${rec.toLocaleString('pt-BR')}</span></div>
+      <div class="tier-body">${incHtml}<button class="tier-copy" onclick="copyMsg('rec')">📋 Copiar mensagem</button></div>
+    </div>
+    <div class="tier-card prem">
+      <div class="tier-hdr"><div class="tbadge b-prem">Premium</div><div class="tier-name">Profissional</div><div class="tier-sub">Para novos clientes ou projetos mais exigentes — reflete experiência e qualidade</div></div>
+      <div class="tier-pw"><span class="tier-curr">R$</span><span class="tier-price">${prem.toLocaleString('pt-BR')}</span></div>
+      <div class="tier-body">${incHtml}<button class="tier-copy" onclick="copyMsg('prem')">📋 Copiar mensagem</button></div>
+    </div>`;
+
+  // salvar no histórico
+  const hist={
+    id:Date.now(),
+    client:S.clientName||'Cliente',
+    service:pkgNames||S.mode,
+    val:rec,
+    date:new Date().toLocaleDateString('pt-BR')
+  };
+  S.history.unshift(hist);
+  if(S.history.length>10) S.history=S.history.slice(0,10);
+  localStorage.setItem('orcHistory',JSON.stringify(S.history));
+
+  showMsg('rec');
+  goStep(5);
+}
+
+function genMsg(tier){
+  const vm=S.vmName||'GET Films';
+  const cl=S.clientName||'você';
+  const pkgNames=Object.keys(S.pkgs).map(id=>{
+    const isFoto=S.mode==='foto';
+    const p=isFoto?PACKAGES_FOTO.find(x=>x.id===id):PACKAGES_VIDEO.find(x=>x.id===id);
+    return p?p.name:(id==='custom'?S.qty+' vídeos personalizados':'');
+  }).filter(Boolean).join(' + ')||'Serviço personalizado';
+  const val=S.vals[tier];
+  const tierTxt=tier==='fair'?' — condição especial':tier==='prem'?' — pacote completo':'';
+  const incl=S.inclusoItems.length>0?'\n\n✅ O que está incluso:\n'+S.inclusoItems.map(i=>'• '+i).join('\n'):'';
+  const rec=S.freq==='mensal'?'\n\n🔄 Contrato recorrente mensal — preço fixo por todo o período.':'';
+  const city=S.city?' ('+S.city+')':'';
+  return `Olá, ${cl}! Tudo bem?\n\nSegue o orçamento${tierTxt} para o projeto${city}:\n\n📦 Serviço: ${pkgNames}${S.detail?'\n📋 Detalhes: '+S.detail:''}${incl}\n\n💰 Investimento: R$ ${val.toLocaleString('pt-BR')}${rec}\n\nQualquer dúvida é só chamar!\n\n${vm}`;
+}
+
+function showMsg(tier){
+  S.activeMsg=tier;
+  document.getElementById('msgTxt').textContent=genMsg(tier);
+  ['fair','rec','prem'].forEach(t=>{
+    const id='mb'+t.charAt(0).toUpperCase()+t.slice(1,t==='fair'?4:t==='rec'?3:4);
+    // fix ids
+  });
+  document.getElementById('mbF').classList.toggle('on',tier==='fair');
+  document.getElementById('mbR').classList.toggle('on',tier==='rec');
+  document.getElementById('mbP').classList.toggle('on',tier==='prem');
+}
+
+function copyMsg(tier){navigator.clipboard.writeText(genMsg(tier)).then(showToast);}
+function copyActiveMsg(){navigator.clipboard.writeText(genMsg(S.activeMsg)).then(showToast);}
+
+function showToast(){
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function renderHist(){
+  const list=document.getElementById('histList');
+  if(!list) return;
+  list.innerHTML='';
+  if(!S.history.length){
+    list.innerHTML='<div class="hist-empty">Nenhum orçamento gerado ainda.</div>';
+    return;
+  }
+  S.history.forEach((h,i)=>{
+    const d=document.createElement('div');
+    d.className='hist-card';
+    d.innerHTML=`<div class="hist-info">
+      <div class="hist-client">${h.client}</div>
+      <div class="hist-meta">${h.service} · ${h.date}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="hist-val">R$ ${h.val.toLocaleString('pt-BR')}</span>
+      <button class="hist-del" onclick="delHist(${i})">×</button>
+    </div>`;
+    list.appendChild(d);
+  });
+}
+
+function delHist(i){
+  S.history.splice(i,1);
+  localStorage.setItem('orcHistory',JSON.stringify(S.history));
+  renderHist();
+}
+
+function clearHist(){
+  if(!S.history.length) return;
+  if(confirm('Apagar todo o histórico de orçamentos?')){
+    S.history=[];
+    localStorage.setItem('orcHistory','[]');
+    renderHist();
+  }
+}
+
+function resetAll(){
+  Object.assign(S,{
+    mode:'',cap:'',freq:'',fotoTipo:'',pkgs:{},
+    vmName:'',clientName:'',detail:'',
+    exp:1,state:'',city:'',region:'interior',
+    equip:{},incluso:{},km:0,horas:2,qty:1,capModel:'',
+    step:1,activeMsg:'rec',
+    vals:{fair:0,rec:0,prem:0},inclusoItems:[]
+  });
+  document.querySelectorAll('.opt-card,.pkg-item,.tog-item').forEach(el=>el.classList.remove('sel','on'));
+  ['vmName','clientName','serviceDetail','capModel'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('aluguelList').innerHTML='';
+  document.getElementById('kmSlider').value=0;document.getElementById('kmVal').textContent='0 km';
+  document.getElementById('horasSlider').value=2;document.getElementById('horasVal').textContent='2h';
+  document.getElementById('customQtyBlock').style.display='none';
+  document.getElementById('stateSelect').value='';
+  document.getElementById('citySelect').innerHTML='<option value="">Selecione o estado primeiro</option>';
+  renderHist();
+  goStep(1);
+}
+</script>
+</body>
+</html>
